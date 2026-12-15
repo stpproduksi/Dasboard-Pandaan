@@ -868,6 +868,7 @@ function dpRenderAlur(d){
       '<td>' + dpFmt(r.supply, 0) + '</td>' +
       '<td>' + dpFmt(r.sisa, 0) + '</td>' +
       '<td>' + dpFmt(r.kirim, 0) + '</td>' +
+      '<td>' + (r.hasilFg === null ? '-' : dpFmt(r.hasilFg, 0)) + '</td>' +
       '<td class="v ' + selCls + '" style="font-size:12.5px;">' + (r.selisih === null ? '-' : dpFmt(r.selisih, 0)) + '</td>' +
       '<td>' + (r.pctSelisih === null ? '-' : dpFmt(r.pctSelisih, 2) + '%') + '</td>' +
       '<td class="v ' + ketCls + '" style="font-size:12.5px;">' + (r.ket || '-') + '</td>' +
@@ -882,6 +883,7 @@ function dpRenderAlur(d){
     '<td>' + dpFmt(t.supply, 0) + '</td>' +
     '<td>' + dpFmt(t.sisa, 0) + '</td>' +
     '<td>' + dpFmt(t.kirim, 0) + '</td>' +
+    '<td>' + dpFmt(t.hasilFg, 0) + '</td>' +
     '<td class="v ' + selTotCls + '" style="font-size:12.5px;">' + dpFmt(t.selisih, 0) + '</td>' +
     '<td>' + (t.pctSelisih === null ? '-' : dpFmt(t.pctSelisih, 2) + '%') + '</td>' +
     '<td></td>' +
@@ -891,13 +893,13 @@ function dpRenderAlur(d){
     '<table><thead><tr>' +
     '<th>Bulan</th><th>Product Output</th><th>Supply Material</th>' +
     '<th>Sisa Stock Sheet Belum Di Proses</th><th>Kirim Sheet Lawang (kg)</th>' +
-    '<th>Selisih</th><th>% Selisih</th><th>Keterangan</th>' +
+    '<th>Hasil FG</th><th>Selisih</th><th>% Selisih</th><th>Keterangan</th>' +
     '</tr></thead><tbody>' + body + '</tbody>' +
     '<tfoot>' + foot + '</tfoot></table>' +
     '<div class="note">Product Output = Tonase FG. Supply Material = pemakaian bahan (GILING). ' +
     'Sisa Stock Sheet = saldo akhir baris category EXTRUDER (ALL DATA). Kirim Sheet Lawang = kolom K baris category EXTRUDER. ' +
-    'Selisih = Kirim Lawang − (Supply − Output) − (Sisa awal − Sisa akhir). ' +
-    '% Selisih = Selisih ÷ Supply Material. Total % Selisih = total Selisih ÷ total Supply (bulan yang punya selisih).</div>';
+    'Hasil FG = Tonase FG − (Sisa awal − Sisa akhir). Selisih = Hasil FG − Supply Material. ' +
+    '% Selisih = Selisih ÷ Supply Material.</div>';
 }
 
 function dpRenderWIP(d, trend){
