@@ -854,71 +854,50 @@ function dpRenderAlur(d){
     el.innerHTML = '<div class="err">' + (d && d.error ? d.error : 'Data alur bahan tidak tersedia.') + '</div>';
     return;
   }
-
-  function baris(label, nilai, opts){
-    opts = opts || {};
-    var style = opts.total ? 'font-weight:700;background:var(--card2);' : '';
-    var lbl = opts.indent ? '&nbsp;&nbsp;&nbsp;&nbsp;' + label : label;
-    return '<tr style="' + style + '"><td class="name">' + lbl + '</td>' +
-      '<td style="text-align:right;">' + (nilai === null || nilai === undefined ? '' : dpFmt(nilai, 2)) + '</td></tr>';
-  }
-  function barisPct(label, p){
-    return '<tr><td class="name" style="color:var(--mute);">' + label + '</td>' +
-      '<td>' + dpGaugeHtml(p, 'var(--c1)', 1) + '</td></tr>';
-  }
-  function kartu(judul, isi){
-    return '<div class="chart-card"><h3>' + judul + '</h3>' +
-      '<table><tbody>' + isi + '</tbody></table></div>';
+  if (!d.rows || !d.rows.length) {
+    el.innerHTML = '<div class="empty">Belum ada data bulan untuk ditampilkan.</div>';
+    return;
   }
 
-  var cekOk = Math.abs(d.wip.cek) < 0.5 && Math.abs(d.ext.cek) < 0.5;
+  var body = d.rows.map(function(r){
+    var selCls = r.selisih === null ? '' : (r.selisih >= 0 ? 'good' : 'bad');
+    var ketCls = r.ket === 'Untung' ? 'good' : (r.ket === 'Rugi' ? 'bad' : '');
+    return '<tr>' +
+      '<td class="name">' + r.label + '</td>' +
+      '<td>' + dpFmt(r.output, 0) + '</td>' +
+      '<td>' + dpFmt(r.supply, 0) + '</td>' +
+      '<td>' + dpFmt(r.sisa, 0) + '</td>' +
+      '<td>' + dpFmt(r.kirim, 0) + '</td>' +
+      '<td class="v ' + selCls + '" style="font-size:12.5px;">' + (r.selisih === null ? '-' : dpFmt(r.selisih, 0)) + '</td>' +
+      '<td>' + (r.pctSelisih === null ? '-' : dpFmt(r.pctSelisih, 2) + '%') + '</td>' +
+      '<td class="v ' + ketCls + '" style="font-size:12.5px;">' + (r.ket || '-') + '</td>' +
+      '</tr>';
+  }).join('');
 
-  var html = '<h2>Ringkasan - Alur Bahan</h2>';
-  html += '<div class="stat-row">' +
-    '<div class="stat-card"><div class="k">Pemakaian Bahan</div><div class="v accent">' + dpFmt(d.bahan.pemakaian) + '</div></div>' +
-    '<div class="stat-card"><div class="k">Sheet Baik Extruder</div><div class="v good">' + dpFmt(d.ext.baik) + '</div></div>' +
-    '<div class="stat-card"><div class="k">Sheet Baik Thermo</div><div class="v good">' + dpFmt(d.tf.baik) + '</div></div>' +
-    '<div class="stat-card"><div class="k">Jumlah WIP</div><div class="v accent">' + dpFmt(d.wip.jumlah) + '</div></div>' +
-    '</div>';
+  var t = d.total;
+  var selTotCls = t.selisih >= 0 ? 'good' : 'bad';
+  var foot = '<tr style="font-weight:700;background:var(--card2);">' +
+    '<td class="name">Total</td>' +
+    '<td>' + dpFmt(t.output, 0) + '</td>' +
+    '<td>' + dpFmt(t.supply, 0) + '</td>' +
+    '<td>' + dpFmt(t.sisa, 0) + '</td>' +
+    '<td>' + dpFmt(t.kirim, 0) + '</td>' +
+    '<td class="v ' + selTotCls + '" style="font-size:12.5px;">' + dpFmt(t.selisih, 0) + '</td>' +
+    '<td>' + (t.pctSelisih === null ? '-' : dpFmt(t.pctSelisih, 2) + '%') + '</td>' +
+    '<td></td>' +
+    '</tr>';
 
-  html += '<div class="chart-row">';
-  html += kartu('Komposisi',
-    baris('Resin', d.komposisi.resin) +
-    baris('Avalan', d.komposisi.avalan) +
-    baris('Total', d.komposisi.total, { total: true }) +
-    barisPct('Persentase', 100));
-  html += kartu('Extruder',
-    baris('Sheet Baik', d.ext.baik) +
-    baris('BS', d.ext.bs) +
-    baris('Total', d.ext.total, { total: true }) +
-    barisPct('Persentase Baik', d.ext.pctBaik));
-  html += kartu('Thermoforming',
-    baris('Sheet Baik', d.tf.baik) +
-    baris('FG', d.tf.fg) +
-    baris('BS', d.tf.bs) +
-    barisPct('Persentase FG', d.tf.pctFg));
-  html += '</div>';
-
-  html += '<div class="chart-row">';
-    html += kartu('Stok Bahan',
-    baris('Stok Awal Bahan', d.bahan.awalTotal) +
-    baris('Pembelian Resin', d.bahan.belResin) +
-    baris('Pembelian Avalan', d.bahan.belAvalan) +
-    baris('Stok Akhir Bahan', d.bahan.akhirTotal) +
-    baris('Pemakaian Bahan', d.bahan.pemakaian, { total: true }));
-  html += kartu('Stok WIP',
-    baris('Stok Awal WIP', d.wip.awal) +
-    baris('Stok WIP Akhir', d.wip.akhir) +
-    baris('Selisih', d.wip.selisih) +
-    baris('FG', d.wip.fg) +
-    baris('Jumlah', d.wip.jumlah, { total: true }));
-  html += '</div>';
-
-  html += '<div class="note">Cek pemakaian vs jumlah WIP: ' + dpFmt(d.wip.cek, 2) +
-    ' · Cek extruder vs pemakaian: ' + dpFmt(d.ext.cek, 2) +
-    (cekOk ? ' (sesuai)' : ' (belum sesuai, periksa data sumber)') + '</div>';
-
-  el.innerHTML = html;
+  el.innerHTML = '<h2>Material Cup (kg) - Alur Bahan per Bulan</h2>' +
+    '<table><thead><tr>' +
+    '<th>Bulan</th><th>Product Output</th><th>Supply Material</th>' +
+    '<th>Sisa Stock Sheet Belum Di Proses</th><th>Kirim Sheet Lawang (kg)</th>' +
+    '<th>Selisih</th><th>% Selisih</th><th>Keterangan</th>' +
+    '</tr></thead><tbody>' + body + '</tbody>' +
+    '<tfoot>' + foot + '</tfoot></table>' +
+    '<div class="note">Product Output = Tonase FG. Supply Material = pemakaian bahan (GILING). ' +
+    'Sisa Stock Sheet = saldo akhir baris category EXTRUDER (ALL DATA). Kirim Sheet Lawang = kolom K baris category EXTRUDER. ' +
+    'Selisih = Kirim Lawang − (Supply − Output) − (Sisa awal − Sisa akhir). ' +
+    '% Selisih = Selisih ÷ Supply Material. Total % Selisih = total Selisih ÷ total Supply (bulan yang punya selisih).</div>';
 }
 
 function dpRenderWIP(d, trend){
